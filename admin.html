@@ -1,7 +1,431 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
+    <meta <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>South Rift Events Admin</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font:15px Arial;background:#f4f7f3;color:#18251d}
+    header{background:#123e2d;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+    header b span{color:#f0c56b}
+    .wrap{max-width:1050px;margin:28px auto;padding:0 16px}
+    .card{background:white;border:1px solid #e1e8e2;border-radius:13px;padding:20px;margin-bottom:17px}
+    .login{max-width:420px;margin:8vh auto}
+    button{border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .primary{background:#14583e;color:white}
+    .secondary{background:white;border:1px solid #dfe7df;color:#18251d}
+    .danger{background:#fff0f0;color:#a22}
+    .field{margin:12px 0}
+    .field label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
+    .field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #d7e0d8;border-radius:8px;font:inherit}
+    .field textarea{min-height:75px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .full{grid-column:1/-1}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .stat{background:#edf5ef;padding:15px;border-radius:9px}
+    .stat b{display:block;font-size:25px;margin-top:6px}
+    .muted{color:#718077;font-size:13px}
+    .msg{padding:11px;background:#fff3db;color:#765515;border-radius:8px;margin:12px 0}
+    .err{background:#fff0f0;color:#a22}
+    .ok{background:#e6f3e9;color:#176345}
+    .hidden{display:none!important}
+    .tablewrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:600px}
+    td,th{text-align:left;padding:12px 8px;border-bottom:1px solid #edf1ed;font-size:13px}
+    th{color:#718077}
+    .pill{background:#e7f3e9;color:#176345;padding:5px 8px;border-radius:20px;font-size:11px}
+    .draft{background:#fff3db;color:#765515}
+    .actions{display:flex;gap:6px}
+    .actions button{padding:7px 9px;font-size:12px}
+    .foot{font-size:12px;color:#718077;line-height:1.6}
+    .image-preview{display:block;max-width:260px;max-height:180px;object-fit:contain;border-radius:9px;margin-top:12px;border:1px solid #e1e8e2}
+    .ticket-panel{background:#f7faf7;border:1px solid #e1e8e2;border-radius:10px;padding:14px;margin:12px 0}
+    .ticket-row{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;align-items:end;background:white;border:1px solid #e1e8e2;border-radius:9px;padding:12px;margin:10px 0}
+    .ticket-row .field{margin:0}
+    .ticket-meta{font-size:12px;color:#718077;margin-top:5px}
+    .ticket-empty{padding:14px;border:1px dashed #cbd8ce;border-radius:8px;color:#718077;font-size:13px}
+    @media(max-width:650px){
+      .grid{grid-template-columns:1fr}
+      .full{grid-column:auto}
+      .stats{grid-template-columns:1fr}
+      .wrap{margin:15px auto}
+      .card{padding:15px}
+      .ticket-row{grid-template-columns:1fr 1fr}
+      .ticket-row .ticket-name{grid-column:1/-1}
+      .ticket-row .remove-ticket{grid-column:1/-1}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <b>South Rift <span>Events</span> / Admin</b>
+  <button id="logout" class="secondary hidden">Sign out</button>
+</header>
+
+<main class="wrap">
+  <div id="setup" class="card hidden">
+    <h2>Configuration required</h2>
+    <p>Fill in your Supabase project URL and anon/public key in config.js, then reload.</p>
+  </div>
+
+  <section id="login" class="card login hidden">
+    <h1>Administrator sign in</h1>
+    <p class="muted">Use the admin account created in Supabase.</p>
+    <div id="loginmsg" class="msg hidden"></div>
+    <form id="loginform">
+      <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button class="primary" style="width:100%">Sign in</button>
+    </form>
+    <p class="foot">Access is checked by database row-level security. There is no public admin registration.</p>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="card top">
+      <div><h1 style="margin:0 0 6px">Events dashboard</h1><div class="muted">Manage live event listings and ticket categories.</div></div>
+      <button class="primary" id="add">＋ Add event</button>
+    </div>
+
+    <div class="card stats">
+      <div class="stat">Total events<b id="total">0</b></div>
+      <div class="stat">Published<b id="pub">0</b></div>
+      <div class="stat">Drafts<b id="draft">0</b></div>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <h2>Events</h2>
+        <input id="search" placeholder="Search event/location" style="padding:10px;border:1px solid #dfe7df;border-radius:8px">
+      </div>
+      <div id="msg" class="msg hidden"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>EVENT</th><th>DATE</th><th>STATUS</th><th>TICKETS</th><th>ACTIONS</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="editor" class="card hidden">
+      <div class="top"><h2 id="formtitle">Add event</h2><button class="secondary" id="close">Close</button></div>
+      <form id="eventform">
+        <input id="id" type="hidden">
+        <div class="grid">
+          <div class="field full"><label>Event name *</label><input id="title" required></div>
+          <div class="field">
+            <label>Category</label>
+            <select id="category">
+              <option>Music</option><option>Community</option><option>Sports</option><option>Culture</option>
+              <option>Comedy</option><option>Education</option><option>Social</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Area</label>
+            <select id="area">
+              <option>Kericho</option><option>Bomet</option><option>Narok</option><option>Sotik</option><option>Litein</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field full"><label>Venue *</label><input id="venue" required></div>
+          <div class="field"><label>Start date *</label><input id="date" type="date" required></div>
+          <div class="field"><label>End date</label><input id="enddate" type="date"></div>
+          <div class="field">
+            <label>Status</label>
+            <select id="status"><option>Draft</option><option>Published</option><option>Cancelled</option></select>
+          </div>
+          <div class="field full"><label>Description</label><textarea id="description"></textarea></div>
+          <div class="field full">
+            <label>Event poster / image</label>
+            <input id="eventimage" type="file" accept="image/jpeg,image/png,image/webp">
+            <small class="muted">JPG, PNG or WebP. Maximum size: 5 MB.</small>
+            <img id="imagepreview" class="image-preview hidden" alt="Event image preview">
+            <div id="imagehint" class="muted"></div>
+          </div>
+          <div class="field full"><label>Ticket / event URL</label><input id="url" type="url" placeholder="https://..."></div>
+        </div>
+
+        <section class="ticket-panel">
+          <div class="top">
+            <div><h3 style="margin:0 0 5px">Ticket categories</h3><div class="muted">Set a price and total quantity for each ticket type.</div></div>
+            <button type="button" class="secondary" id="addticket">＋ Add ticket type</button>
+          </div>
+          <div class="ticket-meta">Examples: Regular, VIP, VVIP, Early Bird, Student or any custom category. Use price 0 for free entry.</div>
+          <div id="ticketrows"></div>
+        </section>
+
+        <button class="primary" id="savebutton">Save event</button>
+        <button type="button" class="secondary" id="cancel">Cancel</button>
+      </form>
+    </div>
+
+    <p class="foot">Connected to Supabase. Public website reads Published events. Never put a service-role/secret key in browser code.</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+  const configured = window.SUPABASE_URL && !SUPABASE_URL.includes('PASTE_') &&
+    window.SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('PASTE_');
+
+  let db, events = [], ticketTypes = [];
+  const $ = id => document.getElementById(id);
+  const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+  const IMAGE_BUCKET = 'event-images';
+
+  function msg(el, text, cls = '') {
+    el.textContent = text;
+    el.className = 'msg ' + cls;
+    el.classList.remove('hidden');
+  }
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function datefmt(d) {
+    return d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : 'TBC';
+  }
+  function pricefmt(p) {
+    return 'KSh ' + Number(p || 0).toLocaleString('en-KE');
+  }
+
+  async function start() {
+    if (!configured || !window.supabase) { $('setup').classList.remove('hidden'); return; }
+    db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const {data:{session}} = await db.auth.getSession();
+    await sessionChanged(session);
+    db.auth.onAuthStateChange((_e, s) => { sessionChanged(s); });
+  }
+
+  async function sessionChanged(session) {
+    if (!session) {
+      $('login').classList.remove('hidden'); $('app').classList.add('hidden'); $('logout').classList.add('hidden');
+      return;
+    }
+    const {data:admin,error} = await db.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+    if (error || !admin) {
+      await db.auth.signOut();
+      $('login').classList.remove('hidden'); $('app').classList.add('hidden');
+      msg($('loginmsg'),'This account is not authorized as an administrator.','err');
+      return;
+    }
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('logout').classList.remove('hidden');
+    await load();
+  }
+
+  $('loginform').onsubmit = async e => {
+    e.preventDefault();
+    const {error} = await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});
+    if (error) msg($('loginmsg'),error.message,'err');
+  };
+  $('logout').onclick = () => db.auth.signOut();
+
+  async function load() {
+    const {data,error} = await db.from('events').select('*').order('event_date');
+    if (error) { msg($('msg'),error.message,'err'); return; }
+    events = data || [];
+    const {data:types,error:typeError} = await db.from('event_ticket_types').select('*').order('sort_order').order('created_at');
+    if (typeError) { msg($('msg'),'Events loaded, but ticket categories could not be loaded: '+typeError.message,'err'); ticketTypes=[]; }
+    else ticketTypes = types || [];
+    draw();
+  }
+
+  function ticketSummary(eventId) {
+    const list = ticketTypes.filter(t => t.event_id === eventId && t.is_active);
+    if (!list.length) return 'Not set';
+    return list.map(t => `${esc(t.name)}: ${pricefmt(t.price)}`).join('<br>');
+  }
+
+  function draw() {
+    $('total').textContent = events.length;
+    $('pub').textContent = events.filter(e => e.status === 'Published').length;
+    $('draft').textContent = events.filter(e => e.status === 'Draft').length;
+    const q = $('search').value.toLowerCase();
+    const list = events.filter(e => (e.title+' '+e.area+' '+e.venue).toLowerCase().includes(q));
+    $('rows').innerHTML = list.map(e => `
+      <tr>
+        <td><b>${esc(e.title)}</b><div class="muted">${esc(e.area)} · ${esc(e.category)}</div></td>
+        <td>${datefmt(e.event_date)}</td>
+        <td><span class="pill ${e.status === 'Draft' ? 'draft' : ''}">${esc(e.status)}</span></td>
+        <td>${ticketSummary(e.id)}</td>
+        <td><div class="actions"><button class="secondary" onclick="edit('${e.id}')">Edit</button><button class="danger" onclick="del('${e.id}')">Delete</button></div></td>
+      </tr>`).join('') || '<tr><td colspan="5">No events found.</td></tr>';
+  }
+  $('search').oninput = draw;
+
+  function showPreview(url) {
+    if (url) { $('imagepreview').src=url; $('imagepreview').classList.remove('hidden'); }
+    else { $('imagepreview').removeAttribute('src'); $('imagepreview').classList.add('hidden'); }
+  }
+
+  function addTicketRow(ticket = {}) {
+    const row = document.createElement('div');
+    row.className = 'ticket-row';
+    row.dataset.ticketId = ticket.id || '';
+    row.dataset.soldCount = String(ticket.sold_count || 0);
+    row.innerHTML = `
+      <div class="field ticket-name"><label>Category name *</label><input class="t-name" maxlength="80" placeholder="e.g. Regular, VIP, VVIP" required></div>
+      <div class="field"><label>Price (KSh) *</label><input class="t-price" type="number" min="0" step="0.01" required></div>
+      <div class="field"><label>Total quantity *</label><input class="t-quantity" type="number" min="${Number(ticket.sold_count || 0)}" step="1" required></div>
+      <button type="button" class="danger remove-ticket">Remove</button>
+      <div class="ticket-meta" style="grid-column:1/-1">Already sold: ${Number(ticket.sold_count || 0)} · ${ticket.id ? 'Existing category' : 'New category'}</div>`;
+    row.querySelector('.t-name').value = ticket.name || '';
+    row.querySelector('.t-price').value = ticket.price ?? '';
+    row.querySelector('.t-quantity').value = ticket.quantity ?? '';
+    row.querySelector('.remove-ticket').onclick = () => {
+      if (Number(row.dataset.soldCount) > 0) {
+        alert('This category already has sold tickets. It will be deactivated instead of deleted when you save.');
+      }
+      row.remove();
+    };
+    $('ticketrows').appendChild(row);
+  }
+
+  async function editor(e = null) {
+    $('eventform').reset();
+    $('ticketrows').innerHTML = '';
+    $('id').value = e?.id || '';
+    $('formtitle').textContent = e ? 'Edit event' : 'Add event';
+    showPreview(e?.image_url || '');
+    $('imagehint').textContent = e?.image_url ? 'Current event image. Choose another image to replace it.' : 'No event image selected yet.';
+
+    if (e) {
+      $('title').value=e.title || ''; $('category').value=e.category || 'Other'; $('area').value=e.area || 'Other';
+      $('venue').value=e.venue || ''; $('date').value=e.event_date || ''; $('enddate').value=e.end_date || '';
+      $('status').value=e.status || 'Draft'; $('description').value=e.description || ''; $('url').value=e.event_url || '';
+      const existing = ticketTypes.filter(t => t.event_id === e.id);
+      existing.forEach(t => addTicketRow(t));
+    }
+
+    $('editor').classList.remove('hidden');
+    $('editor').scrollIntoView({behavior:'smooth'});
+  }
+  window.edit = id => editor(events.find(e => e.id === id));
+  $('add').onclick = () => editor();
+  $('addticket').onclick = () => addTicketRow();
+  $('close').onclick = $('cancel').onclick = () => $('editor').classList.add('hidden');
+
+  $('eventimage').onchange = () => {
+    const file=$('eventimage').files[0]; if (!file) return;
+    if (file.size>MAX_IMAGE_SIZE) { msg($('msg'),'Image is too large. Maximum allowed size is 5 MB.','err'); $('eventimage').value=''; return; }
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { msg($('msg'),'Please choose a JPG, PNG or WebP image.','err'); $('eventimage').value=''; return; }
+    showPreview(URL.createObjectURL(file));
+    $('imagehint').textContent='New image selected. It will upload when you save the event.';
+  };
+
+  async function uploadEventImage(file,eventId) {
+    const extension=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
+    const randomPart=Math.random().toString(36).slice(2,10);
+    const filePath=eventId+'/'+Date.now()+'-'+randomPart+'.'+extension;
+    const {error}=await db.storage.from(IMAGE_BUCKET).upload(filePath,file,{contentType:file.type,upsert:false});
+    if (error) throw error;
+    const {data}=db.storage.from(IMAGE_BUCKET).getPublicUrl(filePath);
+    return data.publicUrl;
+  }
+
+  async function saveTicketTypes(eventId) {
+    const rows = [...$('ticketrows').querySelectorAll('.ticket-row')];
+    const retainedIds = [];
+    const names = new Set();
+
+    for (const row of rows) {
+      const name=row.querySelector('.t-name').value.trim();
+      const price=row.querySelector('.t-price').value;
+      const quantity=row.querySelector('.t-quantity').value;
+      const soldCount=Number(row.dataset.soldCount || 0);
+      if (!name || price === '' || quantity === '') throw new Error('Complete the name, price and quantity for every ticket category.');
+      if (Number(price)<0 || Number(quantity)<soldCount || !Number.isInteger(Number(quantity))) {
+        throw new Error(`Check the price and quantity for "${name}". Quantity cannot be below tickets already sold (${soldCount}).`);
+      }
+      const normalized=name.toLowerCase();
+      if (names.has(normalized)) throw new Error('Each ticket category must have a unique name.');
+      names.add(normalized);
+
+      const payload={event_id:eventId,name,price:Number(price),quantity:Number(quantity),is_active:true};
+      const ticketId=row.dataset.ticketId;
+      if (ticketId) {
+        retainedIds.push(ticketId);
+        const {error}=await db.from('event_ticket_types').update(payload).eq('id',ticketId);
+        if (error) throw error;
+      } else {
+        const {error}=await db.from('event_ticket_types').insert(payload);
+        if (error) throw error;
+      }
+    }
+
+    // Preserve categories that have already sold tickets; deactivate them.
+    const previous=ticketTypes.filter(t=>t.event_id===eventId);
+    for (const old of previous) {
+      if (retainedIds.includes(old.id)) continue;
+      if (Number(old.sold_count)>0) {
+        const {error}=await db.from('event_ticket_types').update({is_active:false}).eq('id',old.id);
+        if (error) throw error;
+      } else {
+        const {error}=await db.from('event_ticket_types').delete().eq('id',old.id);
+        if (error) throw error;
+      }
+    }
+  }
+
+  $('eventform').onsubmit = async e => {
+    e.preventDefault();
+    const saveButton=$('savebutton');
+    saveButton.disabled=true; saveButton.textContent='Saving...';
+    try {
+      const id=$('id').value;
+      const file=$('eventimage').files[0];
+      const data={
+        title:$('title').value.trim(),category:$('category').value,area:$('area').value,
+        venue:$('venue').value.trim(),event_date:$('date').value,end_date:$('enddate').value||null,
+        status:$('status').value,description:$('description').value.trim(),event_url:$('url').value.trim(),
+        updated_at:new Date().toISOString()
+      };
+      if (file && file.size>MAX_IMAGE_SIZE) throw new Error('Image must not exceed 5 MB.');
+      if (file && !['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Please choose a JPG, PNG or WebP image.');
+
+      let eventId=id;
+      if (id) {
+        const {error}=await db.from('events').update(data).eq('id',id);
+        if (error) throw error;
+      } else {
+        const {data:created,error}=await db.from('events').insert(data).select('id').single();
+        if (error) throw error;
+        eventId=created.id;
+      }
+
+      if (file) {
+        const imageUrl=await uploadEventImage(file,eventId);
+        const {error}=await db.from('events').update({image_url:imageUrl,updated_at:new Date().toISOString()}).eq('id',eventId);
+        if (error) throw new Error('Event saved, but image URL could not be saved: '+error.message);
+      }
+
+      await saveTicketTypes(eventId);
+      $('editor').classList.add('hidden');
+      msg($('msg'),id?'Event and ticket categories updated successfully.':'Event and ticket categories created successfully.','ok');
+      await load();
+    } catch (error) {
+      msg($('msg'),'Save failed: '+error.message,'err');
+    } finally {
+      saveButton.disabled=false; saveButton.textContent='Save event';
+    }
+  };
+
+  window.del = async id => {
+    const event=events.find(x=>x.id===id);
+    if (!event || !confirm('Delete '+event.title+'? Its ticket categories will also be deleted.')) return;
+    const {error}=await db.from('events').delete().eq('id',id);
+    if (error) { msg($('msg'),error.message,'err'); return; }
+    await load(); msg($('msg'),'Event deleted.','ok');
+  };
+
+  start();
+</script>
+</body>
+</html>charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>South Rift Events Admin</title>
 
