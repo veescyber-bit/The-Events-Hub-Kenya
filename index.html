@@ -1,1706 +1,317 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101510">
-  <meta name="description" content="Discover events, concerts, festivals, parties and experiences across Kenya with The Events Hub Kenya.">
-  <title>The Events Hub Kenya | Discover What's Happening</title>
-
-  <!-- Google Fonts: Poppins + Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-
-  <style>
-    :root {
-      --bg:#101510;
-      --panel:#191f19;
-      --panel2:#222a22;
-      --text:#f5f7f2;
-      --muted:#a6afa4;
-      --green:#c6f36a;
-      --green2:#a6d94b;
-      --line:#30392e;
-      --danger:#ff8e8e;
-    }
-
-    * {
-      box-sizing:border-box;
-    }
-
-    html {
-      scroll-behavior:smooth;
-    }
-
-    body {
-      margin:0;
-      background:var(--bg);
-      color:var(--text);
-      font-family:"Inter",sans-serif;
-      font-weight:400;
-      line-height:1.5;
-    }
-
-    a {
-      color:inherit;
-      text-decoration:none;
-    }
-
-    button,input,select {
-      font:inherit;
-    }
-
-    button {
-      cursor:pointer;
-    }
-
-    .app {
-      min-height:100vh;
-    }
-
-    .layout {
-      display:grid;
-      grid-template-columns:244px minmax(0,1fr);
-      min-height:100vh;
-    }
-
-    aside {
-      position:sticky;
-      top:0;
-      height:100vh;
-      padding:26px 18px;
-      background:#0b0f0b;
-      border-right:1px solid var(--line);
-      display:flex;
-      flex-direction:column;
-      gap:30px;
-    }
-
-    .brand {
-      display:flex;
-      align-items:center;
-      gap:11px;
-      padding:0 8px;
-      font-family:"Poppins",sans-serif;
-      font-size:19px;
-      font-weight:700;
-      letter-spacing:-.6px;
-    }
-
-    .brand-mark {
-      width:36px;
-      height:36px;
-      display:grid;
-      place-items:center;
-      border-radius:12px;
-      background:var(--green);
-      color:#17200d;
-      font-size:21px;
-      font-weight:700;
-    }
-
-    .brand span small {
-      display:block;
-      color:var(--muted);
-      font:500 10px "Inter",sans-serif;
-      letter-spacing:1.7px;
-      text-transform:uppercase;
-    }
-
-    .nav-label {
-      padding:0 12px;
-      color:#798277;
-      font-size:10px;
-      font-weight:700;
-      letter-spacing:1.8px;
-      text-transform:uppercase;
-    }
-
-    .nav {
-      display:grid;
-      gap:7px;
-    }
-
-    .nav a,.nav button {
-      border:0;
-      background:transparent;
-      color:#b6beb3;
-      text-align:left;
-      padding:12px;
-      border-radius:10px;
-      display:flex;
-      align-items:center;
-      gap:12px;
-      font-weight:600;
-      font-size:13px;
-    }
-
-    .nav a:hover,.nav button:hover,.nav a.active {
-      background:var(--panel2);
-      color:var(--green);
-    }
-
-    .nav-icon {
-      width:19px;
-      text-align:center;
-      font-size:17px;
-    }
-
-    .sidebar-note {
-      margin-top:auto;
-      padding:17px;
-      border:1px solid var(--line);
-      border-radius:15px;
-      background:linear-gradient(145deg,#1e281b,#111711);
-    }
-
-    .sidebar-note strong {
-      font-family:"Poppins",sans-serif;
-      font-size:15px;
-      font-weight:600;
-    }
-
-    .sidebar-note p {
-      font-size:12px;
-      color:var(--muted);
-      margin:7px 0 13px;
-    }
-
-    .pill-btn {
-      border:0;
-      border-radius:999px;
-      background:var(--green);
-      color:#17200d;
-      padding:10px 15px;
-      font-size:12px;
-      font-weight:700;
-    }
-
-    .pill-btn:hover {
-      background:#d6ff82;
-    }
-
-    .sidebar-bottom {
-      font-size:11px;
-      color:#798277;
-      padding:0 10px;
-    }
-
-    main {
-      min-width:0;
-      padding:0 34px 50px;
-      background:radial-gradient(ellipse at 72% 0%,rgba(101,140,55,.13),transparent 35%),var(--bg);
-    }
-
-    .topbar {
-      height:86px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:18px;
-      border-bottom:1px solid rgba(255,255,255,.04);
-    }
-
-    .mobile-brand {
-      display:none;
-    }
-
-    .top-actions {
-      display:flex;
-      align-items:center;
-      gap:10px;
-    }
-
-    .text-btn {
-      background:transparent;
-      color:#cbd2c7;
-      border:1px solid transparent;
-      padding:10px 14px;
-      border-radius:999px;
-      font-weight:600;
-      font-size:12px;
-    }
-
-    .text-btn:hover {
-      color:white;
-    }
-
-    .outline-btn {
-      background:transparent;
-      color:var(--text);
-      border:1px solid #58614f;
-      border-radius:999px;
-      padding:10px 16px;
-      font-weight:600;
-      font-size:12px;
-    }
-
-    .outline-btn:hover {
-      border-color:var(--green);
-      color:var(--green);
-    }
-
-    .top-avatar {
-      width:34px;
-      height:34px;
-      border-radius:50%;
-      background:var(--green);
-      color:#19220f;
-      border:0;
-      font-weight:700;
-    }
-
-    .hero {
-      padding:46px 0 31px;
-      display:grid;
-      grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);
-      gap:30px;
-      align-items:center;
-    }
-
-    .eyebrow {
-      color:var(--green);
-      text-transform:uppercase;
-      letter-spacing:2.2px;
-      font-size:10px;
-      font-weight:700;
-      display:flex;
-      align-items:center;
-      gap:8px;
-    }
-
-    .eyebrow:before {
-      content:"";
-      width:20px;
-      height:2px;
-      background:var(--green);
-    }
-
-    h1,h2,h3,p {
-      margin-top:0;
-    }
-
-    h1 {
-      font-family:"Poppins",sans-serif;
-      font-weight:700;
-      font-size:clamp(38px,5vw,66px);
-      line-height:1.08;
-      letter-spacing:-2.5px;
-      margin:17px 0 18px;
-      max-width:650px;
-    }
-
-    h1 em {
-      font-style:normal;
-      color:var(--green);
-    }
-
-    .hero-copy {
-      max-width:480px;
-      color:var(--muted);
-      font-size:14px;
-      line-height:1.8;
-    }
-
-    .hero-buttons {
-      display:flex;
-      gap:11px;
-      flex-wrap:wrap;
-      margin-top:24px;
-    }
-
-    .hero-visual {
-      position:relative;
-      min-height:250px;
-      border:1px solid #3a4930;
-      border-radius:24px;
-      overflow:hidden;
-      background:linear-gradient(135deg,#314527,#19251a 55%,#111711);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-    }
-
-    .orb {
-      position:absolute;
-      width:210px;
-      height:210px;
-      border-radius:50%;
-      background:radial-gradient(circle at 35% 30%,#efffc6,#b8ed5a 38%,#628b30 70%,#263b1c);
-      box-shadow:0 0 70px rgba(190,239,99,.22);
-      right:17%;
-      top:8%;
-      opacity:.95;
-    }
-
-    .orb:after {
-      content:"";
-      position:absolute;
-      inset:14px;
-      border:1px solid rgba(255,255,255,.32);
-      border-radius:50%;
-    }
-
-    .visual-ring {
-      position:absolute;
-      width:290px;
-      height:100px;
-      border:1px solid rgba(213,255,151,.45);
-      border-radius:50%;
-      transform:rotate(-29deg);
-      right:1%;
-      top:34%;
-    }
-
-    .visual-label {
-      position:absolute;
-      left:20px;
-      bottom:18px;
-      font-family:"Poppins",sans-serif;
-      font-size:12px;
-      font-weight:500;
-      letter-spacing:1px;
-      text-transform:uppercase;
-    }
-
-    .visual-label strong {
-      display:block;
-      font-size:22px;
-      font-weight:600;
-      letter-spacing:-.7px;
-      text-transform:none;
-    }
-
-    .visual-chip {
-      position:absolute;
-      top:17px;
-      right:17px;
-      background:rgba(8,12,8,.55);
-      border:1px solid rgba(255,255,255,.13);
-      padding:7px 10px;
-      border-radius:999px;
-      font-size:10px;
-      color:#e5f6ce;
-    }
-
-    .search-panel {
-      display:grid;
-      grid-template-columns:1.4fr 1fr 1fr auto;
-      gap:10px;
-      padding:12px;
-      background:#1b211b;
-      border:1px solid var(--line);
-      border-radius:15px;
-      margin:0 0 34px;
-    }
-
-    .field {
-      display:flex;
-      align-items:center;
-      gap:9px;
-      background:#111711;
-      border:1px solid #30392e;
-      border-radius:10px;
-      padding:0 12px;
-      min-width:0;
-    }
-
-    .field .field-icon {
-      color:var(--green);
-      font-size:15px;
-    }
-
-    .field input,.field select {
-      width:100%;
-      min-width:0;
-      background:transparent;
-      color:var(--text);
-      border:0;
-      outline:0;
-      padding:13px 0;
-      font-size:12px;
-    }
-
-    .field input::placeholder {
-      color:#798277;
-    }
-
-    .field select option {
-      background:#151b15;
-    }
-
-    .search-btn {
-      border:0;
-      background:var(--green);
-      color:#17200d;
-      border-radius:10px;
-      padding:0 19px;
-      font-weight:700;
-      font-size:12px;
-    }
-
-    .section-head {
-      display:flex;
-      align-items:end;
-      justify-content:space-between;
-      gap:15px;
-      margin:0 0 18px;
-    }
-
-    .section-head h2 {
-      font-family:"Poppins",sans-serif;
-      font-weight:600;
-      font-size:25px;
-      letter-spacing:-.8px;
-      margin:0;
-    }
-
-    .section-head p {
-      font-size:12px;
-      color:var(--muted);
-      margin:5px 0 0;
-    }
-
-    .view-all {
-      font-size:12px;
-      color:var(--green);
-      font-weight:700;
-      white-space:nowrap;
-    }
-
-    .filters {
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-      margin-bottom:20px;
-    }
-
-    .filter-chip {
-      background:transparent;
-      border:1px solid #394234;
-      color:#aeb7a8;
-      border-radius:999px;
-      padding:8px 14px;
-      font-size:11px;
-      font-weight:600;
-    }
-
-    .filter-chip.active,.filter-chip:hover {
-      background:var(--green);
-      border-color:var(--green);
-      color:#19210f;
-    }
-
-    .events-grid {
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:17px;
-    }
-
-    .event-card {
-      min-width:0;
-      background:var(--panel);
-      border:1px solid #2c352a;
-      border-radius:15px;
-      overflow:hidden;
-      transition:transform .2s,border-color .2s;
-    }
-
-    .event-card:hover {
-      transform:translateY(-4px);
-      border-color:#667d4c;
-    }
-
-    .poster {
-      height:180px;
-      position:relative;
-      background:linear-gradient(135deg,#354b2a,#141d14);
-      overflow:hidden;
-    }
-
-    .poster img {
-      width:100%;
-      height:100%;
-      object-fit:cover;
-      display:block;
-    }
-
-    .poster-placeholder {
-      height:100%;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-size:45px;
-      color:#d5f6a0;
-      background:radial-gradient(circle at 50% 40%,#3e592d,#192219 65%);
-    }
-
-    .date-badge {
-      position:absolute;
-      top:12px;
-      left:12px;
-      background:rgba(10,14,10,.9);
-      border:1px solid rgba(255,255,255,.14);
-      border-radius:9px;
-      padding:6px 9px;
-      text-align:center;
-      min-width:44px;
-    }
-
-    .date-badge b {
-      display:block;
-      font-family:"Poppins",sans-serif;
-      font-size:17px;
-      font-weight:600;
-      line-height:1.1;
-      color:var(--green);
-    }
-
-    .date-badge span {
-      font-size:9px;
-      color:#dce4d6;
-      text-transform:uppercase;
-      letter-spacing:1px;
-    }
-
-    .event-tag {
-      position:absolute;
-      bottom:11px;
-      left:11px;
-      background:var(--green);
-      color:#17200d;
-      border-radius:5px;
-      padding:5px 8px;
-      text-transform:uppercase;
-      font-size:9px;
-      letter-spacing:.8px;
-      font-weight:700;
-    }
-
-    .event-content {
-      padding:15px;
-    }
-
-    .event-meta {
-      display:flex;
-      gap:8px;
-      align-items:center;
-      color:#aab5a3;
-      font-size:10px;
-      margin-bottom:9px;
-    }
-
-    .event-meta span {
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-    }
-
-    .event-content h3 {
-      font-family:"Poppins",sans-serif;
-      font-weight:600;
-      font-size:17px;
-      line-height:1.35;
-      letter-spacing:-.3px;
-      margin:0 0 9px;
-    }
-
-    .event-description {
-      color:var(--muted);
-      font-size:11px;
-      line-height:1.65;
-      min-height:36px;
-      margin-bottom:15px;
-    }
-
-    .event-bottom {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      border-top:1px solid #30392e;
-      padding-top:12px;
-    }
-
-    .event-price {
-      font-size:11px;
-      color:#dce6d5;
-      font-weight:600;
-    }
-
-    .event-price strong {
-      display:block;
-      color:var(--green);
-      font-size:15px;
-      font-weight:700;
-    }
-
-    .event-actions {
-      display:flex;
-      gap:7px;
-    }
-
-    .small-action {
-      border:1px solid #46513d;
-      background:transparent;
-      color:#dbe3d5;
-      border-radius:8px;
-      padding:8px 10px;
-      font-size:10px;
-      font-weight:700;
-    }
-
-    .small-action.primary {
-      background:var(--green);
-      border-color:var(--green);
-      color:#18210e;
-    }
-
-    .small-action:hover {
-      border-color:var(--green);
-    }
-
-    .empty-state {
-      grid-column:1/-1;
-      border:1px dashed #3b4735;
-      border-radius:15px;
-      padding:40px 20px;
-      text-align:center;
-      color:var(--muted);
-    }
-
-    .empty-state strong {
-      display:block;
-      color:var(--text);
-      font-family:"Poppins",sans-serif;
-      font-size:20px;
-      font-weight:600;
-      margin-bottom:7px;
-    }
-
-    .community {
-      margin-top:48px;
-      padding:27px 30px;
-      border-radius:18px;
-      border:1px solid #3b4b2e;
-      background:linear-gradient(115deg,#263820,#151e14 65%);
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:25px;
-    }
-
-    .community h2 {
-      font-family:"Poppins",sans-serif;
-      font-weight:600;
-      font-size:25px;
-      letter-spacing:-.8px;
-      margin:0 0 7px;
-    }
-
-    .community p {
-      color:#bac7b0;
-      font-size:12px;
-      margin:0;
-      max-width:530px;
-    }
-
-    .community-actions {
-      display:flex;
-      gap:9px;
-      flex-wrap:wrap;
-      flex-shrink:0;
-    }
-
-    .footer {
-      padding:34px 0 0;
-      margin-top:35px;
-      border-top:1px solid var(--line);
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:20px;
-      color:#7e8978;
-      font-size:11px;
-    }
-
-    .footer-links {
-      display:flex;
-      gap:17px;
-      flex-wrap:wrap;
-    }
-
-    .footer-links a:hover {
-      color:var(--green);
-    }
-
-    .modal-backdrop {
-      position:fixed;
-      inset:0;
-      background:rgba(0,0,0,.72);
-      z-index:50;
-      display:none;
-      align-items:center;
-      justify-content:center;
-      padding:18px;
-    }
-
-    .modal-backdrop.open {
-      display:flex;
-    }
-
-    .modal {
-      width:min(420px,100%);
-      background:#171e16;
-      border:1px solid #3a4634;
-      border-radius:18px;
-      padding:25px;
-      box-shadow:0 25px 90px #0009;
-    }
-
-    .modal-head {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      margin-bottom:8px;
-    }
-
-    .modal h2 {
-      font-family:"Poppins",sans-serif;
-      font-weight:600;
-      margin:0;
-      font-size:24px;
-    }
-
-    .close-modal {
-      background:transparent;
-      border:0;
-      color:#c8d2c2;
-      font-size:23px;
-    }
-
-    .modal p {
-      font-size:12px;
-      color:var(--muted);
-      margin-bottom:20px;
-    }
-
-    .modal label {
-      display:block;
-      font-size:11px;
-      font-weight:600;
-      color:#d4ddce;
-      margin:13px 0 6px;
-    }
-
-    .modal input {
-      width:100%;
-      border:1px solid #3a4634;
-      background:#0f140f;
-      color:white;
-      border-radius:9px;
-      padding:12px;
-      outline:0;
-      font-family:"Inter",sans-serif;
-    }
-
-    .modal input:focus {
-      border-color:var(--green);
-    }
-
-    .modal-submit {
-      width:100%;
-      margin-top:17px;
-    }
-
-    .modal-switch {
-      text-align:center;
-      margin:16px 0 0!important;
-    }
-
-    .modal-switch button {
-      border:0;
-      background:transparent;
-      color:var(--green);
-      font-weight:700;
-    }
-
-    .notice {
-      font-size:12px;
-      color:var(--green);
-      margin-top:12px;
-      min-height:18px;
-    }
-
-    .notice.error {
-      color:var(--danger);
-    }
-
-    .mobile-nav {
-      display:none;
-    }
-
-    @media(max-width:1100px) {
-      .layout {
-        grid-template-columns:210px minmax(0,1fr);
-      }
-
-      aside {
-        padding:23px 13px;
-      }
-
-      main {
-        padding:0 24px 40px;
-      }
-
-      .events-grid {
-        grid-template-columns:repeat(2,minmax(0,1fr));
-      }
-
-      .hero {
-        grid-template-columns:1fr .7fr;
-      }
-
-      .orb {
-        width:170px;
-        height:170px;
-      }
-    }
-
-    @media(max-width:760px) {
-      .layout {
-        display:block;
-      }
-
-      aside {
-        display:none;
-      }
-
-      main {
-        padding:0 16px 95px;
-      }
-
-      .topbar {
-        height:70px;
-      }
-
-      .mobile-brand {
-        display:flex;
-        align-items:center;
-        gap:9px;
-        font-family:"Poppins",sans-serif;
-        font-size:15px;
-        font-weight:700;
-      }
-
-      .mobile-brand .brand-mark {
-        width:30px;
-        height:30px;
-        border-radius:9px;
-        font-size:17px;
-      }
-
-      .top-actions {
-        gap:3px;
-      }
-
-      .top-actions .text-btn {
-        padding:8px;
-      }
-
-      .top-actions .outline-btn {
-        padding:8px 12px;
-      }
-
-      .hero {
-        padding:34px 0 24px;
-        grid-template-columns:1fr;
-      }
-
-      .hero-visual {
-        display:none;
-      }
-
-      h1 {
-        font-size:44px;
-        letter-spacing:-2px;
-      }
-
-      .hero-copy {
-        font-size:13px;
-      }
-
-      .search-panel {
-        grid-template-columns:1fr 1fr;
-        padding:9px;
-        gap:8px;
-        margin-bottom:29px;
-      }
-
-      .search-panel .field:first-child {
-        grid-column:1/-1;
-      }
-
-      .search-btn {
-        padding:12px;
-      }
-
-      .events-grid {
-        grid-template-columns:1fr 1fr;
-        gap:11px;
-      }
-
-      .poster {
-        height:145px;
-      }
-
-      .event-content {
-        padding:11px;
-      }
-
-      .event-content h3 {
-        font-size:14px;
-      }
-
-      .event-description {
-        font-size:10px;
-        min-height:0;
-      }
-
-      .event-bottom {
-        align-items:flex-start;
-        flex-direction:column;
-      }
-
-      .event-actions {
-        width:100%;
-      }
-
-      .small-action {
-        flex:1;
-      }
-
-      .section-head h2 {
-        font-size:22px;
-      }
-
-      .community {
-        padding:22px;
-        align-items:flex-start;
-        flex-direction:column;
-      }
-
-      .community h2 {
-        font-size:23px;
-      }
-
-      .footer {
-        align-items:flex-start;
-        flex-direction:column;
-      }
-
-      .mobile-nav {
-        position:fixed;
-        bottom:0;
-        left:0;
-        right:0;
-        z-index:20;
-        display:flex;
-        justify-content:space-around;
-        padding:10px 8px calc(10px + env(safe-area-inset-bottom));
-        background:rgba(10,14,10,.96);
-        border-top:1px solid #30392e;
-        backdrop-filter:blur(12px);
-      }
-
-      .mobile-nav a {
-        display:grid;
-        justify-items:center;
-        gap:3px;
-        color:#899584;
-        font-size:9px;
-        font-weight:600;
-        min-width:48px;
-      }
-
-      .mobile-nav a span {
-        font-size:18px;
-      }
-
-      .mobile-nav a.active {
-        color:var(--green);
-      }
-    }
-
-    @media(max-width:390px) {
-      .events-grid {
-        grid-template-columns:1fr;
-      }
-
-      .poster {
-        height:190px;
-      }
-
-      .event-bottom {
-        flex-direction:row;
-        align-items:center;
-      }
-
-      .hero-buttons .pill-btn,
-      .hero-buttons .outline-btn {
-        font-size:11px;
-        padding:10px 12px;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101510">
+<meta name="description" content="Discover events, concerts, festivals, parties and experiences across Kenya with The Events Hub Kenya.">
+<title>The Events Hub Kenya | Discover What's Happening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#101510;--panel:#191f19;--panel2:#222a22;--text:#f5f7f2;--muted:#a6afa4;--green:#c6f36a;--line:#30392e;--danger:#ff8e8e}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 "Inter",sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}.layout{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:26px 18px;background:#0b0f0b;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:30px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px;font:700 19px "Poppins",sans-serif;letter-spacing:-.6px}.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--green);color:#17200d;font-size:21px;font-weight:700}.brand span small{display:block;color:var(--muted);font:500 10px "Inter",sans-serif;letter-spacing:1.7px;text-transform:uppercase}
+.nav-label{padding:0 12px;color:#798277;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}.nav{display:grid;gap:7px}.nav a,.nav button{border:0;background:transparent;color:#b6beb3;text-align:left;padding:12px;border-radius:10px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:13px}.nav a:hover,.nav button:hover,.nav a.active{background:var(--panel2);color:var(--green)}.nav-icon{width:19px;text-align:center;font-size:17px}
+.sidebar-note{margin-top:auto;padding:17px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#1e281b,#111711)}.sidebar-note strong{font:600 15px "Poppins",sans-serif}.sidebar-note p{font-size:12px;color:var(--muted);margin:7px 0 13px}.sidebar-bottom{font-size:11px;color:#798277;padding:0 10px}
+main{min-width:0;padding:0 34px 50px;background:radial-gradient(ellipse at 72% 0%,rgba(101,140,55,.13),transparent 35%),var(--bg)}.topbar{height:86px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(255,255,255,.04)}.mobile-brand{display:none}.top-actions{display:flex;align-items:center;gap:10px}
+.text-btn,.outline-btn{background:transparent;color:var(--text);border:1px solid transparent;padding:10px 14px;border-radius:999px;font-weight:600;font-size:12px}.text-btn{color:#cbd2c7}.outline-btn{border-color:#58614f;padding:10px 16px}.outline-btn:hover{border-color:var(--green);color:var(--green)}.top-avatar{width:34px;height:34px;border-radius:50%;background:var(--green);color:#19220f;border:0;font-weight:700}
+.pill-btn{border:0;border-radius:999px;background:var(--green);color:#17200d;padding:10px 15px;font-size:12px;font-weight:700}.pill-btn:hover{background:#d6ff82}
+.eyebrow{color:var(--green);text-transform:uppercase;letter-spacing:2.2px;font-size:10px;font-weight:700;display:flex;align-items:center;gap:8px}.eyebrow:before{content:"";width:20px;height:2px;background:var(--green)}
+h1,h2,h3,p{margin-top:0}.hero{padding:46px 0 31px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:30px;align-items:center}h1{font:700 clamp(38px,5vw,66px)/1.08 "Poppins",sans-serif;letter-spacing:-2.5px;margin:17px 0 18px;max-width:650px}h1 em{font-style:normal;color:var(--green)}.hero-copy{max-width:480px;color:var(--muted);font-size:14px;line-height:1.8}.hero-buttons{display:flex;gap:11px;flex-wrap:wrap;margin-top:24px}
+.hero-visual{position:relative;min-height:250px;border:1px solid #3a4930;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#314527,#19251a 55%,#111711);display:flex;align-items:center;justify-content:center}.orb{position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#efffc6,#b8ed5a 38%,#628b30 70%,#263b1c);box-shadow:0 0 70px rgba(190,239,99,.22);right:17%;top:8%}.orb:after{content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.32);border-radius:50%}.visual-ring{position:absolute;width:290px;height:100px;border:1px solid rgba(213,255,151,.45);border-radius:50%;transform:rotate(-29deg);right:1%;top:34%}.visual-label{position:absolute;left:20px;bottom:18px;font:500 12px "Poppins",sans-serif;letter-spacing:1px;text-transform:uppercase}.visual-label strong{display:block;font-size:22px;font-weight:600;letter-spacing:-.7px;text-transform:none}.visual-chip{position:absolute;top:17px;right:17px;background:#080c0890;border:1px solid #ffffff22;padding:7px 10px;border-radius:999px;font-size:10px;color:#e5f6ce}
+.search-panel{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;padding:12px;background:#1b211b;border:1px solid var(--line);border-radius:15px;margin:0 0 34px}.field{display:flex;align-items:center;gap:9px;background:#111711;border:1px solid #30392e;border-radius:10px;padding:0 12px;min-width:0}.field-icon{color:var(--green);font-size:15px}.field input,.field select{width:100%;min-width:0;background:transparent;color:var(--text);border:0;outline:0;padding:13px 0;font-size:12px}.field input::placeholder{color:#798277}.field select option{background:#151b15}.search-btn{border:0;background:var(--green);color:#17200d;border-radius:10px;padding:0 19px;font-weight:700;font-size:12px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:0 0 18px}.section-head h2{font:600 25px "Poppins",sans-serif;letter-spacing:-.8px;margin:0}.section-head p{font-size:12px;color:var(--muted);margin:5px 0 0}.view-all{font-size:12px;color:var(--green);font-weight:700;white-space:nowrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.filter-chip{background:transparent;border:1px solid #394234;color:#aeb7a8;border-radius:999px;padding:8px 14px;font-size:11px;font-weight:600}.filter-chip.active,.filter-chip:hover{background:var(--green);border-color:var(--green);color:#19210f}
+.events-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.event-card{min-width:0;background:var(--panel);border:1px solid #2c352a;border-radius:15px;overflow:hidden;transition:transform .2s,border-color .2s}.event-card:hover{transform:translateY(-4px);border-color:#667d4c}.poster{height:180px;position:relative;background:linear-gradient(135deg,#354b2a,#141d14);overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:45px;color:#d5f6a0;background:radial-gradient(circle at 50% 40%,#3e592d,#192219 65%)}
+.date-badge{position:absolute;top:12px;left:12px;background:#0a0e0ae6;border:1px solid #ffffff24;border-radius:9px;padding:6px 9px;text-align:center;min-width:44px}.date-badge b{display:block;font:600 17px "Poppins",sans-serif;line-height:1.1;color:var(--green)}.date-badge span{font-size:9px;color:#dce4d6;text-transform:uppercase;letter-spacing:1px}.event-tag{position:absolute;bottom:11px;left:11px;background:var(--green);color:#17200d;border-radius:5px;padding:5px 8px;text-transform:uppercase;font-size:9px;letter-spacing:.8px;font-weight:700}
+.event-content{padding:15px}.event-meta{display:flex;gap:8px;align-items:center;color:#aab5a3;font-size:10px;margin-bottom:9px}.event-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.event-content h3{font:600 17px/1.35 "Poppins",sans-serif;letter-spacing:-.3px;margin:0 0 9px}.event-description{color:var(--muted);font-size:11px;line-height:1.65;min-height:36px;margin-bottom:15px}.event-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #30392e;padding-top:12px}.event-price{font-size:11px;color:#dce6d5;font-weight:600}.event-price strong{display:block;color:var(--green);font-size:15px;font-weight:700}.event-actions{display:flex;gap:7px}.small-action{border:1px solid #46513d;background:transparent;color:#dbe3d5;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:700}.small-action.primary{background:var(--green);border-color:var(--green);color:#18210e}.small-action:hover{border-color:var(--green)}.empty-state{grid-column:1/-1;border:1px dashed #3b4735;border-radius:15px;padding:40px 20px;text-align:center;color:var(--muted)}.empty-state strong{display:block;color:var(--text);font:600 20px "Poppins",sans-serif;margin-bottom:7px}
+.community{margin-top:48px;padding:27px 30px;border-radius:18px;border:1px solid #3b4b2e;background:linear-gradient(115deg,#263820,#151e14 65%);display:flex;align-items:center;justify-content:space-between;gap:25px}.community h2{font:600 25px "Poppins",sans-serif;letter-spacing:-.8px;margin:0 0 7px}.community p{color:#bac7b0;font-size:12px;margin:0;max-width:530px}.community-actions{display:flex;gap:9px;flex-wrap:wrap;flex-shrink:0}.footer{padding:34px 0 0;margin-top:35px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;color:#7e8978;font-size:11px}.footer-links{display:flex;gap:17px;flex-wrap:wrap}.footer-links a:hover{color:var(--green)}
+.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;overflow-y:auto}.modal-backdrop.open{display:flex}.modal{width:min(440px,100%);max-height:90vh;overflow:auto;background:#171e16;border:1px solid #3a4634;border-radius:18px;padding:25px;box-shadow:0 25px 90px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.modal h2{font:600 24px "Poppins",sans-serif;margin:0}.close-modal{background:transparent;border:0;color:#c8d2c2;font-size:23px}.modal p{font-size:12px;color:var(--muted);margin-bottom:20px}.modal label{display:block;font-size:11px;font-weight:600;color:#d4ddce;margin:13px 0 6px}.modal input{width:100%;border:1px solid #3a4634;background:#0f140f;color:white;border-radius:9px;padding:12px;outline:0}.modal input:focus{border-color:var(--green)}.modal-submit{width:100%;margin-top:17px}.modal-switch{text-align:center;margin:16px 0 0!important}.modal-switch button{border:0;background:transparent;color:var(--green);font-weight:700}.notice{font-size:12px;color:var(--green);margin-top:12px;min-height:18px}.notice.error{color:var(--danger)}
+.ticket-modal{width:min(560px,100%)}.ticket-event-summary{padding:12px;background:#101710;border:1px solid #30392e;border-radius:11px;margin:14px 0}.ticket-event-summary strong{display:block;font:600 15px "Poppins",sans-serif}.ticket-event-summary span{color:var(--muted);font-size:11px}.ticket-list{display:grid;gap:9px}.ticket-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px;background:#101710;border:1px solid #30392e;border-radius:11px}.ticket-row strong{display:block;font-size:13px}.ticket-row small{color:var(--muted);font-size:11px}.ticket-price{color:var(--green);font-weight:700;font-size:13px}.quantity-control{display:flex;align-items:center;gap:10px}.quantity-control button{width:30px;height:30px;border-radius:8px;border:1px solid #526047;background:#20291e;color:var(--green);font-size:18px}.quantity-control button:disabled{opacity:.35;cursor:not-allowed}.quantity-control output{min-width:16px;text-align:center;font-weight:700}.ticket-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #394234;margin-top:15px;padding-top:14px;font-size:13px}.ticket-total strong{font:700 20px "Poppins",sans-serif;color:var(--green)}.ticket-help{margin:12px 0 0!important;font-size:11px!important;line-height:1.6}.ticket-status{margin-top:12px;color:var(--muted);font-size:12px;min-height:18px}.ticket-status.error{color:var(--danger)}.ticket-continue{width:100%;margin-top:15px}.ticket-continue:disabled{opacity:.45;cursor:not-allowed}
+.mobile-nav{display:none}
+@media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}aside{padding:23px 13px}main{padding:0 24px 40px}.events-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr .7fr}.orb{width:170px;height:170px}}
+@media(max-width:760px){.layout{display:block}aside{display:none}main{padding:0 16px 95px}.topbar{height:70px}.mobile-brand{display:flex;align-items:center;gap:9px;font:700 15px "Poppins",sans-serif}.mobile-brand .brand-mark{width:30px;height:30px;border-radius:9px;font-size:17px}.top-actions{gap:3px}.top-actions .text-btn{padding:8px}.top-actions .outline-btn{padding:8px 12px}.hero{padding:34px 0 24px;grid-template-columns:1fr}.hero-visual{display:none}h1{font-size:44px;letter-spacing:-2px}.hero-copy{font-size:13px}.search-panel{grid-template-columns:1fr 1fr;padding:9px;gap:8px;margin-bottom:29px}.search-panel .field:first-child{grid-column:1/-1}.search-btn{padding:12px}.events-grid{grid-template-columns:1fr 1fr;gap:11px}.poster{height:145px}.event-content{padding:11px}.event-content h3{font-size:14px}.event-description{font-size:10px;min-height:0}.event-bottom{align-items:flex-start;flex-direction:column}.event-actions{width:100%}.small-action{flex:1;text-align:center}.section-head h2{font-size:22px}.community{padding:22px;align-items:flex-start;flex-direction:column}.community h2{font-size:23px}.footer{align-items:flex-start;flex-direction:column}.mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#0a0e0af5;border-top:1px solid #30392e;backdrop-filter:blur(12px)}.mobile-nav a{display:grid;justify-items:center;gap:3px;color:#899584;font-size:9px;font-weight:600;min-width:48px}.mobile-nav a span{font-size:18px}.mobile-nav a.active{color:var(--green)}}
+@media(max-width:390px){.events-grid{grid-template-columns:1fr}.poster{height:190px}.event-bottom{flex-direction:row;align-items:center}.hero-buttons .pill-btn,.hero-buttons .outline-btn{font-size:11px;padding:10px 12px}.ticket-row{grid-template-columns:1fr}.quantity-control{justify-content:flex-end}}
+</style>
 </head>
-
 <body>
-<div class="app">
-  <div class="layout">
+<div class="layout">
+<aside>
+<a class="brand" href="#home"><span class="brand-mark">✳</span><span>The Events Hub<small>Kenya · South Rift</small></span></a>
+<div><div class="nav-label">Discover</div><nav class="nav">
+<a class="active" href="#home"><span class="nav-icon">⌂</span> Home</a><a href="#events"><span class="nav-icon">▦</span> Explore events</a><a href="#community"><span class="nav-icon">◎</span> Community</a><button type="button" id="sideLogin"><span class="nav-icon">↗</span> Sign in / Join</button>
+</nav></div>
+<div class="sidebar-note"><strong>Your next great memory.</strong><p>Find the concerts, meetups and experiences everyone will be talking about.</p><button class="pill-btn" onclick="document.querySelector('#events').scrollIntoView({behavior:'smooth'})">Explore events ↗</button></div>
+<div class="sidebar-bottom">Made for the moments that matter. 🇰🇪</div>
+</aside>
+<main id="home">
+<header class="topbar"><a class="mobile-brand" href="#home"><span class="brand-mark">✳</span> The Events Hub</a><div class="eyebrow" style="margin:0">Your culture. Your people. Your plans.</div><div class="top-actions"><button class="text-btn" id="loginBtn">Log in</button><button class="outline-btn" id="signupBtn">Join the hub</button><button class="top-avatar" id="avatarBtn" aria-label="Account">↗</button></div></header>
+<section class="hero"><div><div class="eyebrow">The place to be</div><h1>Good people.<br><em>Great events.</em><br>Better stories.</h1><p class="hero-copy">From live music and festivals to community gatherings and unforgettable nights out — discover what's happening around Kenya and find your next reason to get out there.</p><div class="hero-buttons"><button class="pill-btn" onclick="document.querySelector('#events').scrollIntoView({behavior:'smooth'})">Find your next event ↗</button><button class="outline-btn" onclick="document.querySelector('#community').scrollIntoView({behavior:'smooth'})">Join the community</button></div></div>
+<div class="hero-visual" aria-label="Abstract green event artwork"><div class="orb"></div><div class="visual-ring"></div><div class="visual-chip">✦ Live your weekends</div><div class="visual-label">Out there is better<strong>Make it a moment.</strong></div></div></section>
+<section class="search-panel" aria-label="Find events">
+<label class="field"><span class="field-icon">⌕</span><input id="searchInput" type="search" placeholder="Search events, artists, venues..."></label>
+<label class="field"><span class="field-icon">⌖</span><select id="countyFilter"><option value="">All counties</option><option>Narok</option><option>Nakuru</option><option>Kajiado</option><option>Kericho</option><option>Bomet</option><option>Kisii</option><option>Nyamira</option><option>Migori</option><option>Homa Bay</option><option>Kisumu</option><option>Nairobi</option><option>Other</option></select></label>
+<label class="field"><span class="field-icon">▦</span><select id="monthFilter"><option value="">Any date</option></select></label><button class="search-btn" id="searchBtn">Find events</button>
+</section>
+<section id="events"><div class="section-head"><div><div class="eyebrow">Curated for you</div><h2>Events worth showing up for</h2><p id="eventCount">Discover what's coming up.</p></div><a class="view-all" href="#events" id="clearFilters">Clear filters ↗</a></div>
+<div class="filters" id="categoryFilters"><button class="filter-chip active" data-category="">All events</button><button class="filter-chip" data-category="Music">Music</button><button class="filter-chip" data-category="Festival">Festivals</button><button class="filter-chip" data-category="Community">Community</button><button class="filter-chip" data-category="Nightlife">Nightlife</button><button class="filter-chip" data-category="Business">Business</button></div>
+<div class="events-grid" id="eventsGrid"><div class="empty-state"><strong>Getting the good stuff ready…</strong>Loading published events for you.</div></div></section>
+<section class="community" id="community"><div><div class="eyebrow">Don't miss the moment</div><h2>Be part of what's happening.</h2><p>Join The Events Hub community to stay in the loop on new events, local experiences and plans worth sharing.</p></div><div class="community-actions"><button class="pill-btn" id="communityJoin">Join the hub ↗</button><a class="outline-btn" id="whatsappCommunity" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp us</a></div></section>
+<footer class="footer"><div>© <span id="year"></span> The Events Hub Kenya. Made for good times.</div><div class="footer-links"><a href="#events">Explore</a><a href="#community">Community</a><a id="instagramLink" href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a><a id="facebookLink" href="https://facebook.com/" target="_blank" rel="noopener">Facebook</a></div></footer>
+</main></div>
+<nav class="mobile-nav" aria-label="Mobile navigation"><a class="active" href="#home"><span>⌂</span>Home</a><a href="#events"><span>▦</span>Explore</a><a href="#community"><span>◎</span>Community</a><a href="#" id="mobileAccount"><span>↗</span>Account</a></nav>
 
-    <aside>
-      <a class="brand" href="#home">
-        <span class="brand-mark">✳</span>
-        <span>The Events Hub<small>Kenya · South Rift</small></span>
-      </a>
+<div class="modal-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="modal"><div class="modal-head"><h2 id="authTitle">Welcome to the hub</h2><button class="close-modal" id="closeModal" aria-label="Close">×</button></div><p id="authSubtitle">Sign in to be part of what's happening.</p><form id="authForm"><div id="nameField" hidden><label for="fullName">Your name</label><input id="fullName" autocomplete="name" placeholder="How should we call you?"></div><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"><button class="pill-btn modal-submit" id="authSubmit" type="submit">Sign in</button><div class="notice" id="authNotice" role="status"></div></form><p class="modal-switch" id="authSwitchText">New here? <button type="button" id="switchAuth">Create an account</button></p></div></div>
 
-      <div>
-        <div class="nav-label">Discover</div>
-        <nav class="nav">
-          <a class="active" href="#home"><span class="nav-icon">⌂</span> Home</a>
-          <a href="#events"><span class="nav-icon">▦</span> Explore events</a>
-          <a href="#community"><span class="nav-icon">◎</span> Community</a>
-          <button type="button" id="sideLogin"><span class="nav-icon">↗</span> Sign in / Join</button>
-        </nav>
-      </div>
-
-      <div class="sidebar-note">
-        <strong>Your next great memory.</strong>
-        <p>Find the concerts, meetups and experiences everyone will be talking about.</p>
-        <button class="pill-btn" onclick="document.querySelector('#events').scrollIntoView({behavior:'smooth'})">Explore events ↗</button>
-      </div>
-
-      <div class="sidebar-bottom">Made for the moments that matter. 🇰🇪</div>
-    </aside>
-
-    <main id="home">
-
-      <header class="topbar">
-        <a class="mobile-brand" href="#home">
-          <span class="brand-mark">✳</span> The Events Hub
-        </a>
-
-        <div class="eyebrow" style="margin:0">Your culture. Your people. Your plans.</div>
-
-        <div class="top-actions">
-          <button class="text-btn" id="loginBtn">Log in</button>
-          <button class="outline-btn" id="signupBtn">Join the hub</button>
-          <button class="top-avatar" id="avatarBtn" aria-label="Account">↗</button>
-        </div>
-      </header>
-
-      <section class="hero">
-        <div>
-          <div class="eyebrow">The place to be</div>
-          <h1>Good people.<br><em>Great events.</em><br>Better stories.</h1>
-          <p class="hero-copy">From live music and festivals to community gatherings and unforgettable nights out — discover what's happening around Kenya and find your next reason to get out there.</p>
-
-          <div class="hero-buttons">
-            <button class="pill-btn" onclick="document.querySelector('#events').scrollIntoView({behavior:'smooth'})">Find your next event ↗</button>
-            <button class="outline-btn" onclick="document.querySelector('#community').scrollIntoView({behavior:'smooth'})">Join the community</button>
-          </div>
-        </div>
-
-        <div class="hero-visual" aria-label="Abstract green event artwork">
-          <div class="orb"></div>
-          <div class="visual-ring"></div>
-          <div class="visual-chip">✦ Live your weekends</div>
-          <div class="visual-label">Out there is better<strong>Make it a moment.</strong></div>
-        </div>
-      </section>
-
-      <section class="search-panel" aria-label="Find events">
-        <label class="field">
-          <span class="field-icon">⌕</span>
-          <input id="searchInput" type="search" placeholder="Search events, artists, venues...">
-        </label>
-
-        <label class="field">
-          <span class="field-icon">⌖</span>
-          <select id="countyFilter">
-            <option value="">All counties</option>
-            <option>Narok</option>
-            <option>Nakuru</option>
-            <option>Kajiado</option>
-            <option>Kericho</option>
-            <option>Bomet</option>
-            <option>Kisii</option>
-            <option>Nyamira</option>
-            <option>Migori</option>
-            <option>Homa Bay</option>
-            <option>Kisumu</option>
-            <option>Nairobi</option>
-            <option>Other</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span class="field-icon">▦</span>
-          <select id="monthFilter">
-            <option value="">Any date</option>
-          </select>
-        </label>
-
-        <button class="search-btn" id="searchBtn">Find events</button>
-      </section>
-
-      <section id="events">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Curated for you</div>
-            <h2>Events worth showing up for</h2>
-            <p id="eventCount">Discover what's coming up.</p>
-          </div>
-          <a class="view-all" href="#events" id="clearFilters">Clear filters ↗</a>
-        </div>
-
-        <div class="filters" id="categoryFilters">
-          <button class="filter-chip active" data-category="">All events</button>
-          <button class="filter-chip" data-category="Music">Music</button>
-          <button class="filter-chip" data-category="Festival">Festivals</button>
-          <button class="filter-chip" data-category="Community">Community</button>
-          <button class="filter-chip" data-category="Nightlife">Nightlife</button>
-          <button class="filter-chip" data-category="Business">Business</button>
-        </div>
-
-        <div class="events-grid" id="eventsGrid">
-          <div class="empty-state">
-            <strong>Getting the good stuff ready…</strong>
-            Loading published events for you.
-          </div>
-        </div>
-      </section>
-
-      <section class="community" id="community">
-        <div>
-          <div class="eyebrow">Don't miss the moment</div>
-          <h2>Be part of what's happening.</h2>
-          <p>Join The Events Hub community to stay in the loop on new events, local experiences and plans worth sharing.</p>
-        </div>
-
-        <div class="community-actions">
-          <button class="pill-btn" id="communityJoin">Join the hub ↗</button>
-          <a class="outline-btn" id="whatsappCommunity" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp us</a>
-        </div>
-      </section>
-
-      <footer class="footer">
-        <div>© <span id="year"></span> The Events Hub Kenya. Made for good times.</div>
-        <div class="footer-links">
-          <a href="#events">Explore</a>
-          <a href="#community">Community</a>
-          <a id="instagramLink" href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
-          <a id="facebookLink" href="https://facebook.com/" target="_blank" rel="noopener">Facebook</a>
-        </div>
-      </footer>
-
-    </main>
-  </div>
-
-  <nav class="mobile-nav" aria-label="Mobile navigation">
-    <a class="active" href="#home"><span>⌂</span>Home</a>
-    <a href="#events"><span>▦</span>Explore</a>
-    <a href="#community"><span>◎</span>Community</a>
-    <a href="#" id="mobileAccount"><span>↗</span>Account</a>
-  </nav>
-</div>
-
-<div class="modal-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <div class="modal">
-    <div class="modal-head">
-      <h2 id="authTitle">Welcome to the hub</h2>
-      <button class="close-modal" id="closeModal" aria-label="Close">×</button>
-    </div>
-
-    <p id="authSubtitle">Sign in to be part of what's happening.</p>
-
-    <form id="authForm">
-      <div id="nameField" hidden>
-        <label for="fullName">Your name</label>
-        <input id="fullName" autocomplete="name" placeholder="How should we call you?">
-      </div>
-
-      <label for="email">Email address</label>
-      <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
-
-      <label for="password">Password</label>
-      <input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
-
-      <button class="pill-btn modal-submit" id="authSubmit" type="submit">Sign in</button>
-
-      <div class="notice" id="authNotice" role="status"></div>
-    </form>
-
-    <p class="modal-switch" id="authSwitchText">
-      New here? <button type="button" id="switchAuth">Create an account</button>
-    </p>
-  </div>
-</div>
+<div class="modal-backdrop" id="ticketBackdrop" role="dialog" aria-modal="true" aria-labelledby="ticketTitle">
+<div class="modal ticket-modal"><div class="modal-head"><h2 id="ticketTitle">Choose your tickets</h2><button class="close-modal" id="closeTicketModal" aria-label="Close">×</button></div>
+<div class="ticket-event-summary"><strong id="ticketEventName">Event</strong><span id="ticketEventInfo"></span></div>
+<div class="ticket-list" id="ticketList"><div class="empty-state">Loading ticket categories…</div></div>
+<div class="ticket-total"><span>Total for selected tickets</span><strong id="ticketTotal">KES 0</strong></div>
+<div class="ticket-status" id="ticketStatus" role="status"></div>
+<button class="pill-btn ticket-continue" id="ticketContinue" disabled>Continue</button>
+<p class="ticket-help">You can select more than one ticket category. Payment and ticket issuing will be enabled after the secure M-Pesa payment verification step is connected. No payment will be taken in this step.</p>
+</div></div>
 
 <script>
 (() => {
-  const $ = (selector) => document.querySelector(selector);
-
-  let supabaseClient = null;
-  let allEvents = [];
-  let activeCategory = '';
-  let authMode = 'login';
-  let currentUser = null;
-
+  const $ = selector => document.querySelector(selector);
+  let supabaseClient = null, allEvents = [], activeCategory = '', authMode = 'login', currentUser = null;
+  let selectedEvent = null, currentTicketTypes = [], ticketQuantities = {};
   $('#year').textContent = new Date().getFullYear();
 
-  // config.js should define SUPABASE_URL and SUPABASE_ANON_KEY.
-  // Never put a Supabase service-role key in a public website.
   try {
     if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
-      supabaseClient = window.supabase.createClient(
-        window.SUPABASE_URL,
-        window.SUPABASE_ANON_KEY
-      );
+      supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
     }
-  } catch (error) {
-    console.error('Could not initialize Supabase:', error);
-  }
+  } catch (error) { console.error('Could not initialize Supabase:', error); }
 
-  const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[char]));
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const money = value => `KES ${Number(value || 0).toLocaleString('en-KE',{maximumFractionDigits:2})}`;
 
   function eventDate(value) {
     if (!value) return null;
-
     const date = new Date(value + (String(value).length === 10 ? 'T12:00:00' : ''));
-
     return Number.isNaN(date.getTime()) ? null : date;
   }
-
   function dateParts(value) {
     const date = eventDate(value);
-
-    if (!date) {
-      return {
-        day:'TBA',
-        month:'DATE',
-        full:'Date to be announced'
-      };
-    }
-
-    return {
-      day: new Intl.DateTimeFormat('en-KE', {day:'2-digit'}).format(date),
-      month: new Intl.DateTimeFormat('en-KE', {month:'short'}).format(date).toUpperCase(),
-      full: new Intl.DateTimeFormat('en-KE', {
-        day:'numeric',
-        month:'short',
-        year:'numeric'
-      }).format(date)
-    };
+    if (!date) return {day:'TBA',month:'DATE',full:'Date to be announced'};
+    return {day:new Intl.DateTimeFormat('en-KE',{day:'2-digit'}).format(date),month:new Intl.DateTimeFormat('en-KE',{month:'short'}).format(date).toUpperCase(),full:new Intl.DateTimeFormat('en-KE',{day:'numeric',month:'short',year:'numeric'}).format(date)};
   }
+  function categoryOf(event) { return event.category || event.event_type || event.type || 'Experience'; }
+  function locationOf(event) { return [event.venue,event.location,event.county].filter(Boolean).join(' · ') || 'Location to be announced'; }
 
-  function priceLabel(event) {
-    const price = event.ticket_price ?? event.price ?? event.entry_fee;
-
-    if (price === null || price === undefined || price === '') {
-      return 'Check event details';
-    }
-
-    if (Number(price) === 0 || String(price).toLowerCase() === 'free') {
-      return 'Free entry';
-    }
-
-    if (typeof price === 'number' || /^\d+(\.\d+)?$/.test(String(price))) {
-      return `KES ${Number(price).toLocaleString('en-KE')}`;
-    }
-
-    return String(price);
-  }
-
-  function categoryOf(event) {
-    return event.category || event.event_type || event.type || 'Experience';
-  }
-
-  function locationOf(event) {
-    return [event.venue, event.location, event.county].filter(Boolean).join(' · ') || 'Location to be announced';
+  function eventPriceLabel(event) {
+    const types = event.ticketTypes || [];
+    const active = types.filter(t => t.is_active !== false);
+    if (!active.length) return 'Tickets unavailable';
+    const prices = active.map(t => Number(t.price)).filter(Number.isFinite);
+    if (!prices.length) return 'View ticket options';
+    const low = Math.min(...prices), high = Math.max(...prices);
+    return low === high ? (low === 0 ? 'Free entry' : `From ${money(low)}`) : `From ${money(low)}`;
   }
 
   function renderEvent(event) {
     const date = dateParts(event.event_date || event.date);
     const title = event.title || event.event_name || 'Untitled event';
     const image = event.image_url || event.poster_url || event.image || '';
-    const category = categoryOf(event);
-    const location = locationOf(event);
+    const category = categoryOf(event), location = locationOf(event);
     const description = event.description || event.details || 'Discover the details and make plans to be there.';
-    const ticketUrl = event.ticket_url || event.booking_url || event.registration_url || '';
     const shareText = encodeURIComponent(`Check out ${title} — ${date.full}. ${location}`);
-    const shareUrl = encodeURIComponent(location.href);
-
+    const shareUrl = encodeURIComponent(window.location.href);
     const poster = image
       ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(title)} poster" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="poster-placeholder" style="display:none">✳</div>`
       : `<div class="poster-placeholder">✳</div>`;
-
-    return `
-      <article class="event-card" data-category="${escapeHTML(category)}">
-        <div class="poster">
-          ${poster}
-          <div class="date-badge">
-            <b>${escapeHTML(date.day)}</b>
-            <span>${escapeHTML(date.month)}</span>
-          </div>
-          <div class="event-tag">${escapeHTML(category)}</div>
-        </div>
-
-        <div class="event-content">
-          <div class="event-meta">
-            <span>⌖ ${escapeHTML(location)}</span>
-          </div>
-
-          <h3>${escapeHTML(title)}</h3>
-
-          <p class="event-description">
-            ${escapeHTML(description).slice(0,130)}${String(description).length > 130 ? '…' : ''}
-          </p>
-
-          <div class="event-bottom">
-            <div class="event-price">
-              <strong>${escapeHTML(priceLabel(event))}</strong>
-              ${escapeHTML(date.full)}
-            </div>
-
-            <div class="event-actions">
-              ${ticketUrl ? `<a class="small-action primary" href="${escapeHTML(ticketUrl)}" target="_blank" rel="noopener">Tickets ↗</a>` : ''}
-              <a class="small-action" href="https://wa.me/?text=${shareText}%20${shareUrl}" target="_blank" rel="noopener">Share ↗</a>
-            </div>
-          </div>
-        </div>
-      </article>
-    `;
+    const hasTickets = (event.ticketTypes || []).some(t => t.is_active !== false && Number(t.quantity) > Number(t.sold_count || 0));
+    return `<article class="event-card" data-event-id="${escapeHTML(event.id)}" data-category="${escapeHTML(category)}">
+      <div class="poster">${poster}<div class="date-badge"><b>${escapeHTML(date.day)}</b><span>${escapeHTML(date.month)}</span></div><div class="event-tag">${escapeHTML(category)}</div></div>
+      <div class="event-content"><div class="event-meta"><span>⌖ ${escapeHTML(location)}</span></div><h3>${escapeHTML(title)}</h3>
+      <p class="event-description">${escapeHTML(description).slice(0,130)}${String(description).length > 130 ? '…' : ''}</p>
+      <div class="event-bottom"><div class="event-price"><strong>${escapeHTML(eventPriceLabel(event))}</strong>${escapeHTML(date.full)}</div>
+      <div class="event-actions"><button class="small-action primary get-tickets-btn" type="button" data-event-id="${escapeHTML(event.id)}" ${hasTickets ? '' : 'disabled'}>${hasTickets ? 'Get tickets' : 'Unavailable'}</button>
+      <a class="small-action" href="https://wa.me/?text=${shareText}%20${shareUrl}" target="_blank" rel="noopener">Share ↗</a></div></div></div></article>`;
   }
 
   function populateMonths(events) {
-    const select = $('#monthFilter');
-    const previous = select.value;
-
-    const months = [...new Set(events.map(e => {
-      const d = eventDate(e.event_date || e.date);
-      return d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}` : '';
-    }).filter(Boolean))].sort();
-
+    const select = $('#monthFilter'), previous = select.value;
+    const months = [...new Set(events.map(e => {const d=eventDate(e.event_date||e.date);return d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`:''}).filter(Boolean))].sort();
     select.innerHTML = '<option value="">Any date</option>' + months.map(month => {
       const d = new Date(`${month}-01T12:00:00`);
-
-      return `<option value="${month}">${escapeHTML(
-        new Intl.DateTimeFormat('en-KE', {
-          month:'long',
-          year:'numeric'
-        }).format(d)
-      )}</option>`;
+      return `<option value="${month}">${escapeHTML(new Intl.DateTimeFormat('en-KE',{month:'long',year:'numeric'}).format(d))}</option>`;
     }).join('');
-
     if (months.includes(previous)) select.value = previous;
   }
 
   function applyFilters() {
-    const query = $('#searchInput').value.trim().toLowerCase();
-    const county = $('#countyFilter').value.toLowerCase();
-    const month = $('#monthFilter').value;
-
-    const filtered = allEvents.filter(event => {
-      const searchable = [
-        event.title,
-        event.event_name,
-        event.description,
-        event.venue,
-        event.location,
-        event.county,
-        categoryOf(event)
-      ].filter(Boolean).join(' ').toLowerCase();
-
-      const date = eventDate(event.event_date || event.date);
-
-      const eventMonth = date
-        ? `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`
-        : '';
-
-      const eventCounty = String(event.county || event.location || '').toLowerCase();
-
-      const matchesCategory = !activeCategory ||
-        categoryOf(event).toLowerCase().includes(activeCategory.toLowerCase());
-
-      return searchable.includes(query) &&
-        (!county || eventCounty.includes(county) ||
-        (county === 'other' && ![
-          'narok','nakuru','kajiado','kericho','bomet',
-          'kisii','nyamira','migori','homa bay','kisumu','nairobi'
-        ].some(c => eventCounty.includes(c)))) &&
-        (!month || eventMonth === month) &&
-        matchesCategory;
+    const query=$('#searchInput').value.trim().toLowerCase(), county=$('#countyFilter').value.toLowerCase(), month=$('#monthFilter').value;
+    const filtered=allEvents.filter(event=>{
+      const searchable=[event.title,event.event_name,event.description,event.venue,event.location,event.county,categoryOf(event)].filter(Boolean).join(' ').toLowerCase();
+      const date=eventDate(event.event_date||event.date), eventMonth=date?`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`:'';
+      const eventCounty=String(event.county||event.location||'').toLowerCase();
+      const matchesCategory=!activeCategory||categoryOf(event).toLowerCase().includes(activeCategory.toLowerCase());
+      return searchable.includes(query)&&(!county||eventCounty.includes(county)||(county==='other'&&!['narok','nakuru','kajiado','kericho','bomet','kisii','nyamira','migori','homa bay','kisumu','nairobi'].some(c=>eventCounty.includes(c))))&&(!month||eventMonth===month)&&matchesCategory;
     });
-
-    $('#eventCount').textContent =
-      `${filtered.length} ${filtered.length === 1 ? 'event' : 'events'} to explore`;
-
-    $('#eventsGrid').innerHTML = filtered.length
-      ? filtered.map(renderEvent).join('')
-      : '<div class="empty-state"><strong>No events found just yet.</strong>Try another search or clear your filters to see all published events.</div>';
+    $('#eventCount').textContent=`${filtered.length} ${filtered.length===1?'event':'events'} to explore`;
+    $('#eventsGrid').innerHTML=filtered.length?filtered.map(renderEvent).join(''):'<div class="empty-state"><strong>No events found just yet.</strong>Try another search or clear your filters to see all published events.</div>';
   }
 
   async function loadEvents() {
     if (!supabaseClient) {
-      $('#eventCount').textContent = 'Connect your Supabase project to show live events.';
-
-      $('#eventsGrid').innerHTML = `
-        <div class="empty-state">
-          <strong>Events are almost ready.</strong>
-          Check that <code>config.js</code> defines
-          <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code>,
-          then reload this page.
-        </div>
-      `;
-
+      $('#eventCount').textContent='Connect your Supabase project to show live events.';
+      $('#eventsGrid').innerHTML='<div class="empty-state"><strong>Events are almost ready.</strong>Check that <code>config.js</code> defines <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code>, then reload this page.</div>';
       return;
     }
-
     try {
-      // Public homepage only displays published events.
-      const { data, error } = await supabaseClient
-        .from('events')
-        .select('*')
-        .eq('status','Published')
-        .order('event_date',{ascending:true});
-
-      if (error) throw error;
-
-      allEvents = data || [];
-      populateMonths(allEvents);
-      applyFilters();
-
-    } catch (error) {
-      console.error('Unable to load events:', error);
-
-      $('#eventCount').textContent = 'We could not load events right now.';
-
-      $('#eventsGrid').innerHTML = `
-        <div class="empty-state">
-          <strong>We hit a small bump.</strong>
-          Please check your Supabase connection and confirm the public read policy allows visitors to view published events.
-        </div>
-      `;
+      const {data,error}=await supabaseClient.from('events').select('*').eq('status','Published').order('event_date',{ascending:true});
+      if(error) throw error;
+      allEvents=data||[];
+      if(allEvents.length){
+        const ids=allEvents.map(e=>e.id);
+        const result=await supabaseClient.from('event_ticket_types').select('id,event_id,name,price,quantity,sold_count,is_active,sort_order').in('event_id',ids).eq('is_active',true).order('sort_order',{ascending:true});
+        if(result.error) throw result.error;
+        const byEvent=new Map();
+        (result.data||[]).forEach(ticket=>{if(!byEvent.has(ticket.event_id))byEvent.set(ticket.event_id,[]);byEvent.get(ticket.event_id).push(ticket)});
+        allEvents=allEvents.map(event=>({...event,ticketTypes:byEvent.get(event.id)||[]}));
+      }
+      populateMonths(allEvents); applyFilters();
+    } catch(error) {
+      console.error('Unable to load events or ticket categories:',error);
+      $('#eventCount').textContent='We could not load events right now.';
+      $('#eventsGrid').innerHTML='<div class="empty-state"><strong>We hit a small bump.</strong>Please confirm the public read policies allow visitors to view published events and active ticket categories in event_ticket_types.</div>';
     }
   }
 
   function openAuth(mode) {
-    authMode = mode;
-
-    $('#authTitle').textContent = mode === 'signup'
-      ? 'Join the hub'
-      : 'Welcome back';
-
-    $('#authSubtitle').textContent = mode === 'signup'
-      ? 'Create an account and stay close to what’s happening.'
-      : 'Sign in to be part of what’s happening.';
-
-    $('#nameField').hidden = mode !== 'signup';
-    $('#fullName').required = mode === 'signup';
-
-    $('#authSubmit').textContent = mode === 'signup'
-      ? 'Create account'
-      : 'Sign in';
-
-    $('#authSwitchText').innerHTML = mode === 'signup'
-      ? 'Already a member? <button type="button" id="switchAuth">Sign in</button>'
-      : 'New here? <button type="button" id="switchAuth">Create an account</button>';
-
-    $('#authNotice').textContent = '';
-    $('#authNotice').className = 'notice';
-
-    $('#authBackdrop').classList.add('open');
-
-    setTimeout(() => $('#email').focus(), 50);
-
-    $('#switchAuth').addEventListener('click', () => {
-      openAuth(authMode === 'signup' ? 'login' : 'signup');
-    });
+    authMode=mode;
+    $('#authTitle').textContent=mode==='signup'?'Join the hub':'Welcome back';
+    $('#authSubtitle').textContent=mode==='signup'?'Create an account and stay close to what’s happening.':'Sign in to be part of what’s happening.';
+    $('#nameField').hidden=mode!=='signup';$('#fullName').required=mode==='signup';
+    $('#authSubmit').textContent=mode==='signup'?'Create account':'Sign in';
+    $('#authSwitchText').innerHTML=mode==='signup'?'Already a member? <button type="button" id="switchAuth">Sign in</button>':'New here? <button type="button" id="switchAuth">Create an account</button>';
+    $('#authNotice').textContent='';$('#authNotice').className='notice';$('#authBackdrop').classList.add('open');
+    setTimeout(()=>$('#email').focus(),50);
+    $('#switchAuth').addEventListener('click',()=>openAuth(authMode==='signup'?'login':'signup'));
   }
+  function closeAuth(){ $('#authBackdrop').classList.remove('open'); }
+  $('#loginBtn').addEventListener('click',()=>openAuth('login'));
+  $('#signupBtn').addEventListener('click',()=>openAuth('signup'));
+  $('#sideLogin').addEventListener('click',()=>openAuth('login'));
+  $('#communityJoin').addEventListener('click',()=>openAuth('signup'));
+  $('#avatarBtn').addEventListener('click',()=>currentUser?alert(`Signed in as ${currentUser.email}`):openAuth('login'));
+  $('#mobileAccount').addEventListener('click',e=>{e.preventDefault();currentUser?alert(`Signed in as ${currentUser.email}`):openAuth('login')});
+  $('#closeModal').addEventListener('click',closeAuth);
+  $('#authBackdrop').addEventListener('click',e=>{if(e.target===$('#authBackdrop'))closeAuth()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAuth();closeTicketModal()}});
 
-  function closeAuth() {
-    $('#authBackdrop').classList.remove('open');
-  }
-
-  $('#loginBtn').addEventListener('click', () => openAuth('login'));
-  $('#signupBtn').addEventListener('click', () => openAuth('signup'));
-  $('#sideLogin').addEventListener('click', () => openAuth('login'));
-  $('#communityJoin').addEventListener('click', () => openAuth('signup'));
-
-  $('#avatarBtn').addEventListener('click', () => {
-    currentUser
-      ? alert(`Signed in as ${currentUser.email}`)
-      : openAuth('login');
-  });
-
-  $('#mobileAccount').addEventListener('click', (e) => {
-    e.preventDefault();
-
-    currentUser
-      ? alert(`Signed in as ${currentUser.email}`)
-      : openAuth('login');
-  });
-
-  $('#closeModal').addEventListener('click', closeAuth);
-
-  $('#authBackdrop').addEventListener('click', e => {
-    if (e.target === $('#authBackdrop')) closeAuth();
-  });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeAuth();
-  });
-
-  $('#authForm').addEventListener('submit', async e => {
-    e.preventDefault();
-
-    const notice = $('#authNotice');
-
-    notice.className = 'notice';
-    notice.textContent = '';
-
-    if (!supabaseClient) {
-      notice.className = 'notice error';
-      notice.textContent = 'Authentication is unavailable until Supabase is configured.';
-      return;
-    }
-
-    const email = $('#email').value.trim();
-    const password = $('#password').value;
-    const submit = $('#authSubmit');
-
-    submit.disabled = true;
-    submit.textContent = 'Please wait…';
-
-    try {
-      if (authMode === 'signup') {
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              full_name: $('#fullName').value.trim()
-            }
-          }
-        });
-
-        if (error) throw error;
-
-        notice.textContent = data.session
-          ? 'Account created. You are signed in!'
-          : 'Account created. Check your email to confirm your account.';
-
-      } else {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-          email,
-          password
-        });
-
-        if (error) throw error;
-
-        currentUser = data.user;
-
-        notice.textContent = 'You are signed in. Welcome back!';
-
-        $('#avatarBtn').textContent = (email[0] || '✓').toUpperCase();
-
-        setTimeout(closeAuth, 1000);
+  $('#authForm').addEventListener('submit',async e=>{
+    e.preventDefault();const notice=$('#authNotice');notice.className='notice';notice.textContent='';
+    if(!supabaseClient){notice.className='notice error';notice.textContent='Authentication is unavailable until Supabase is configured.';return}
+    const email=$('#email').value.trim(),password=$('#password').value,submit=$('#authSubmit');
+    submit.disabled=true;submit.textContent='Please wait…';
+    try{
+      if(authMode==='signup'){
+        const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:$('#fullName').value.trim()}}});
+        if(error)throw error;
+        notice.textContent=data.session?'Account created. You are signed in!':'Account created. Check your email to confirm your account.';
+      }else{
+        const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;
+        currentUser=data.user;notice.textContent='You are signed in. Welcome back!';$('#avatarBtn').textContent=(email[0]||'✓').toUpperCase();setTimeout(closeAuth,1000);
       }
+    }catch(error){notice.className='notice error';notice.textContent=error.message||'Something went wrong. Please try again.'}
+    finally{submit.disabled=false;submit.textContent=authMode==='signup'?'Create account':'Sign in'}
+  });
 
-    } catch (error) {
-      notice.className = 'notice error';
-      notice.textContent = error.message || 'Something went wrong. Please try again.';
+  function closeTicketModal(){ $('#ticketBackdrop').classList.remove('open');selectedEvent=null;currentTicketTypes=[];ticketQuantities={}; }
+  $('#closeTicketModal').addEventListener('click',closeTicketModal);
+  $('#ticketBackdrop').addEventListener('click',e=>{if(e.target===$('#ticketBackdrop'))closeTicketModal()});
 
-    } finally {
-      submit.disabled = false;
-      submit.textContent = authMode === 'signup'
-        ? 'Create account'
-        : 'Sign in';
+  function ticketTotal(){
+    return currentTicketTypes.reduce((sum,t)=>sum+(Number(ticketQuantities[t.id]||0)*Number(t.price||0)),0);
+  }
+  function renderTicketRows(){
+    const available=currentTicketTypes.filter(t=>Number(t.quantity)>Number(t.sold_count||0));
+    if(!available.length){
+      $('#ticketList').innerHTML='<div class="empty-state"><strong>No tickets currently available.</strong>Please check again later or contact the event organiser.</div>';
+      $('#ticketContinue').disabled=true;
+    }else{
+      $('#ticketList').innerHTML=available.map(t=>{
+        const remaining=Math.max(0,Number(t.quantity)-Number(t.sold_count||0)),qty=Number(ticketQuantities[t.id]||0);
+        return `<div class="ticket-row"><div><strong>${escapeHTML(t.name)}</strong><small>${remaining} available</small><div class="ticket-price">${Number(t.price)===0?'Free':money(t.price)}</div></div><div class="quantity-control"><button type="button" data-ticket-id="${escapeHTML(t.id)}" data-delta="-1" aria-label="Remove one ${escapeHTML(t.name)} ticket" ${qty<=0?'disabled':''}>−</button><output>${qty}</output><button type="button" data-ticket-id="${escapeHTML(t.id)}" data-delta="1" aria-label="Add one ${escapeHTML(t.name)} ticket" ${qty>=remaining?'disabled':''}>+</button></div></div>`;
+      }).join('');
+      $('#ticketContinue').disabled=!available.some(t=>Number(ticketQuantities[t.id]||0)>0);
     }
-  });
-
-  $('#searchBtn').addEventListener('click', applyFilters);
-  $('#searchInput').addEventListener('input', applyFilters);
-  $('#countyFilter').addEventListener('change', applyFilters);
-  $('#monthFilter').addEventListener('change', applyFilters);
-
-  $('#clearFilters').addEventListener('click', e => {
-    e.preventDefault();
-
-    $('#searchInput').value = '';
-    $('#countyFilter').value = '';
-    $('#monthFilter').value = '';
-
-    activeCategory = '';
-
-    document.querySelectorAll('.filter-chip').forEach(btn => {
-      btn.classList.toggle('active', !btn.dataset.category);
-    });
-
-    applyFilters();
-  });
-
-  $('#categoryFilters').addEventListener('click', e => {
-    const button = e.target.closest('[data-category]');
-
-    if (!button) return;
-
-    activeCategory = button.dataset.category || '';
-
-    document.querySelectorAll('.filter-chip').forEach(btn => {
-      btn.classList.toggle('active', btn === button);
-    });
-
-    applyFilters();
-  });
-
-  // Optional: set your real social/community URLs here.
-  // Example:
-  // document.querySelector('#whatsappCommunity').href = 'https://chat.whatsapp.com/YOUR_INVITE';
-
-  if (supabaseClient) {
-    supabaseClient.auth.getUser().then(({data}) => {
-      if (data?.user) {
-        currentUser = data.user;
-
-        $('#avatarBtn').textContent =
-          (data.user.email?.[0] || '✓').toUpperCase();
-      }
-    });
-
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
-      currentUser = session?.user || null;
-
-      $('#avatarBtn').textContent = currentUser
-        ? (currentUser.email?.[0] || '✓').toUpperCase()
-        : '↗';
-    });
+    $('#ticketTotal').textContent=money(ticketTotal());
   }
 
+  async function openTickets(eventId){
+    selectedEvent=allEvents.find(e=>String(e.id)===String(eventId));
+    if(!selectedEvent)return;
+    $('#ticketEventName').textContent=selectedEvent.title||'Event';
+    $('#ticketEventInfo').textContent=[dateParts(selectedEvent.event_date).full,locationOf(selectedEvent)].join(' · ');
+    $('#ticketList').innerHTML='<div class="empty-state">Loading ticket categories…</div>';
+    $('#ticketStatus').textContent='';$('#ticketStatus').className='ticket-status';
+    $('#ticketTotal').textContent=money(0);$('#ticketContinue').disabled=true;
+    ticketQuantities={};currentTicketTypes=[];
+    $('#ticketBackdrop').classList.add('open');
+    try{
+      const {data,error}=await supabaseClient.from('event_ticket_types').select('id,event_id,name,price,quantity,sold_count,is_active,sort_order').eq('event_id',eventId).eq('is_active',true).order('sort_order',{ascending:true});
+      if(error)throw error;
+      currentTicketTypes=data||[];
+      renderTicketRows();
+    }catch(error){
+      console.error('Ticket categories could not be loaded:',error);
+      $('#ticketList').innerHTML='<div class="empty-state"><strong>Could not load ticket options.</strong>Please refresh and try again.</div>';
+      $('#ticketStatus').className='ticket-status error';
+      $('#ticketStatus').textContent=error.message||'Ticket options are temporarily unavailable.';
+    }
+  }
+
+  $('#eventsGrid').addEventListener('click',e=>{
+    const button=e.target.closest('.get-tickets-btn');
+    if(button&&!button.disabled)openTickets(button.dataset.eventId);
+  });
+  $('#ticketList').addEventListener('click',e=>{
+    const button=e.target.closest('button[data-ticket-id]');
+    if(!button||!selectedEvent)return;
+    const ticket=currentTicketTypes.find(t=>String(t.id)===String(button.dataset.ticketId));
+    if(!ticket)return;
+    const remaining=Math.max(0,Number(ticket.quantity)-Number(ticket.sold_count||0));
+    const next=Math.max(0,Math.min(remaining,Number(ticketQuantities[ticket.id]||0)+Number(button.dataset.delta)));
+    ticketQuantities[ticket.id]=next;renderTicketRows();
+  });
+  $('#ticketContinue').addEventListener('click',()=>{
+    const chosen=currentTicketTypes.filter(t=>Number(ticketQuantities[t.id]||0)>0);
+    if(!chosen.length)return;
+    const summary=chosen.map(t=>`${ticketQuantities[t.id]} × ${t.name}`).join(', ');
+    $('#ticketStatus').className='ticket-status';
+    $('#ticketStatus').textContent=`Selected: ${summary}. Total: ${money(ticketTotal())}. Secure M-Pesa checkout will be connected in the next step.`;
+  });
+
+  $('#searchBtn').addEventListener('click',applyFilters);
+  $('#searchInput').addEventListener('input',applyFilters);
+  $('#countyFilter').addEventListener('change',applyFilters);
+  $('#monthFilter').addEventListener('change',applyFilters);
+  $('#clearFilters').addEventListener('click',e=>{
+    e.preventDefault();$('#searchInput').value='';$('#countyFilter').value='';$('#monthFilter').value='';activeCategory='';
+    document.querySelectorAll('.filter-chip').forEach(btn=>btn.classList.toggle('active',!btn.dataset.category));applyFilters();
+  });
+  $('#categoryFilters').addEventListener('click',e=>{
+    const button=e.target.closest('[data-category]');if(!button)return;
+    activeCategory=button.dataset.category||'';
+    document.querySelectorAll('.filter-chip').forEach(btn=>btn.classList.toggle('active',btn===button));applyFilters();
+  });
+
+  if(supabaseClient){
+    supabaseClient.auth.getUser().then(({data})=>{if(data?.user){currentUser=data.user;$('#avatarBtn').textContent=(data.user.email?.[0]||'✓').toUpperCase()}});
+    supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;$('#avatarBtn').textContent=currentUser?(currentUser.email?.[0]||'✓').toUpperCase():'↗'});
+  }
   loadEvents();
-
 })();
 </script>
 </body>
